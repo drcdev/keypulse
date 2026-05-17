@@ -1,0 +1,73 @@
+name: KeyPulse
+options:
+  bundleIdPrefix: com.keypulse
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+packages:
+  GRDB:
+    url: https://github.com/groue/GRDB.swift
+    exactVersion: 6.29.3
+
+targets:
+  KeyPulse:
+    type: application
+    platform: macOS
+    sources:
+      - path: KeyPulse
+        excludes:
+          - "Tests/**"
+          - "Resources/Info.plist"
+          - "Resources/KeyPulse.entitlements"
+    info:
+      path: KeyPulse/Resources/Info.plist
+      properties:
+        CFBundleName: KeyPulse
+        CFBundleDisplayName: KeyPulse
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        LSMinimumSystemVersion: "14.0"
+        LSUIElement: true
+        NSAccessibilityUsageDescription: "KeyPulse counts keystrokes to calculate your typing rate. No key content is read, stored, or transmitted."
+        NSHumanReadableCopyright: "KeyPulse — local-only keystroke rate monitor."
+    entitlements:
+      path: KeyPulse/Resources/KeyPulse.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keypulse.KeyPulse
+        SWIFT_VERSION: "5.9"
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        DEVELOPMENT_TEAM: ""
+        CODE_SIGN_ENTITLEMENTS: KeyPulse/Resources/KeyPulse.entitlements
+        INFOPLIST_FILE: KeyPulse/Resources/Info.plist
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: YES
+    dependencies:
+      - package: GRDB
+
+  KeyPulseTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: KeyPulse/Tests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.keypulse.KeyPulseTests
+        SWIFT_VERSION: "5.9"
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+    dependencies:
+      - target: KeyPulse
+      - package: GRDB
+
+schemes:
+  KeyPulse:
+    build:
+      targets:
+        KeyPulse: all
+        KeyPulseTests: [test]
+    test:
+      targets:
+        - KeyPulseTests
